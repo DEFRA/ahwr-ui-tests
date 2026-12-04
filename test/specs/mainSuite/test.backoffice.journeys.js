@@ -39,6 +39,7 @@ import {
   ON_HOLD_COMPANY,
   ON_HOLD_STATUS,
   ON_HOLD_CLAIM_REF,
+  ON_HOLD_FILTER_CLAIM_REF,
   SEARCH_SBI,
   SEARCH_CLAIM_DATE,
   SEARCH_CLAIM_REF,
@@ -397,7 +398,7 @@ describe("Backoffice journeys", async function () {
       await $(BO_CLAIM_STATUS_SELECT).selectByAttribute("value", "ON_HOLD");
       await $(BO_ADVANCED_SEARCH_BUTTON).click();
 
-      await expect($("table.govuk-table tbody tr")).toBeDisplayed();
+      await expect($(getClaimSelectorFromTable(ON_HOLD_FILTER_CLAIM_REF))).toBeDisplayed();
       await expect($(getClaimSelectorFromTable(SEARCH_CLAIM_REF))).not.toBeExisting();
     });
 
