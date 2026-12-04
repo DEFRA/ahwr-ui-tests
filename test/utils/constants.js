@@ -35,6 +35,8 @@ export const WITHDRAWAL_ISSUE_DISCOVERY = {
   label: "Customer contacted the RPA",
 };
 export const ON_HOLD_CLAIM_REF = "REPI-UG9L-I1XP";
+// Seeded ON_HOLD claim used only by the advanced-search status filter tests (never mutated by other tests)
+export const ON_HOLD_FILTER_CLAIM_REF = "REPI-UG9L-I4XH";
 export const ON_HOLD_SBI = "104215119";
 export const ON_HOLD_STATUS = "AGREED";
 export const ON_HOLD_COMPANY = "Mr A Test Farmer";

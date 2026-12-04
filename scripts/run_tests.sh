@@ -185,6 +185,8 @@ docker image ls --format "{{.Repository}}" \
 
 if [ -n "$SPEC_FILE" ]; then
   echo "📄 Running specific spec file: $SPEC_FILE"
+  # To run only the given file (not the whole suite), use this instead (not for accessibility):
+  # docker exec -i --user root "$WDIO_CONTAINER" npx wdio run wdio.conf.js --spec "$SPEC_FILE" | tee "$LOG_DIR/wdio_test_output.log"
   docker exec -i --user root "$WDIO_CONTAINER" npx wdio run wdio.conf.js --suite "$TEST_COMMAND" --spec "$SPEC_FILE" | tee "$LOG_DIR/wdio_test_output.log"
 else
   docker exec -i --user root "$WDIO_CONTAINER" npm run test:"$TEST_COMMAND" | tee "$LOG_DIR/wdio_test_output.log"

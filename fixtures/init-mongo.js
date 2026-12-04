@@ -721,6 +721,34 @@ db.getCollection("claims").insertMany([
     herd: {},
     updateHistory: [],
   },
+  // Owned by the "filter claims by status" On hold tests only: no other test moves it, and
+  // updatedAt is recent so the backend's process-on-hold job (claims on hold for 24h+) never picks it up.
+  {
+    reference: "REPI-UG9L-I4XH",
+    applicationReference: "IAHW-SCV6-E55L",
+    createdAt: new Date(Date.now() - 60 * 60 * 1000), // 1 hour ago
+    updatedAt: new Date(Date.now() - 60 * 60 * 1000), // 1 hour ago
+    createdBy: "admin",
+    updatedBy: null,
+    type: "REVIEW",
+    data: {
+      amount: 522,
+      vetsName: "Tom",
+      claimType: "R",
+      dateOfVisit: new Date("2025-03-26T00:00:00.000Z"),
+      testResults: "positive",
+      dateOfTesting: new Date("2025-03-26T00:00:00.000Z"),
+      laboratoryURN: "w5436346rez",
+      vetRCVSNumber: "5312363",
+      speciesNumbers: "yes",
+      typeOfLivestock: "beef",
+      numberAnimalsTested: "10",
+    },
+    status: "ON_HOLD",
+    statusHistory: [],
+    herd: {},
+    updateHistory: [],
+  },
   {
     reference: "REPI-UG9L-I2XR",
     applicationReference: "IAHW-SCV6-E55L",
