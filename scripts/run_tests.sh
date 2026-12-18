@@ -105,6 +105,10 @@ for VAR in "${REQUIRED_VARS[@]}"; do
     echo "❌ Error: Required env var '$VAR' is missing"
     exit 1
   fi
+  if [[ "${!VAR}" == *"<"* ]]; then
+    echo "❌ Error: Env var '$VAR' still has a <placeholder> value. Replace it with the real value in .env"
+    exit 1
+  fi
 done
 
 if [[ "$CLEANUP_FIRST" == "true" ]]; then

@@ -142,7 +142,7 @@ The `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` are needed to run comp
 
 ### Quick start
 
-Run these from the root of the repo, after the prerequisites above and a filled-in `.env` are in place:
+Run these from the root of the repo, after the prerequisites above and a filled-in `.env` are in place (`cp .env.local-example .env` is enough: its dummy values work for local runs):
 
 ```bash
 # One spec file
@@ -220,6 +220,12 @@ Some examples:
 
 # Run a specific file within a suite
 ./scripts/github_run_tests.sh mainSuite --spec test/specs/mainSuite/test.beef.journeys.js
+```
+
+To run a single spec file locally with `run_tests.sh` directly, and then stop the services:
+
+```bash
+./scripts/run_tests.sh mainSuite --spec test/specs/mainSuite/test.beef.journeys.js; ./scripts/teardown.sh
 ```
 
 ## 📦 Working with Pipeline Artifacts
