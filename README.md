@@ -32,9 +32,7 @@ logs also get generated in the pipeline when it runs, and they can be accessed f
 - NVM (Node Version manager)
 - Docker
 - [jq](https://jqlang.org/)
-- Create a .env file in the root of the repo
-- Make sure you have MESSAGE_QUEUE_PASSWORD, MESSAGE_QUEUE_SUFFIX and APPLICATIONINSIGHTS_CONNECTION_STRING in your .env file
-- MESSAGE_QUEUE_SUFFIX should be whichever queues you want to use in DEV, e.g. -auto. The -pipe queues are reserved for the pipeline.
+- Create a .env file in the root of the repo: `cp .env.local-example .env`. The dummy values in that file are enough to run the tests locally (see [Running Automated Tests locally](#-running-automated-tests-locally)). Real queue and sign-in values are only needed if you want to use your own Azure queue.
 - Add CLEANUP_FIRST=true to your .env file if you want to ensure a clean-up of logs and screenshots before running the tests locally
 - Add USE_INSTANCES=10 to your .env file if you want to run tests in parallel, to make things faster
 - You can find these values by speaking to the AHWR dev team
@@ -128,9 +126,31 @@ Ports are forwarded from WSL2 to Windows automatically, so the services (and the
 
 ## 🧪 Running Automated Tests locally
 
+### Run a single test (quick start)
+
+One-time setup, creates a working `.env` (dummy values, no secrets needed):
+
+```bash
+cp .env.local-example .env
+```
+
+Run one test file, then stop the services:
+
+```bash
+./scripts/run_tests.sh mainSuite --spec test/specs/mainSuite/test.beef.journeys.js; ./scripts/teardown.sh
+```
+
+Swap the path for any other file in `test/specs/mainSuite/`. To run the whole main suite, drop `--spec ...`:
+
+```bash
+./scripts/run_tests.sh mainSuite; ./scripts/teardown.sh
+```
+
+Docker must be running with about 8 GB of memory. A single file takes roughly 7-10 minutes. More detail is below.
+
 ### Setup Environment variables
 
-The environment variables are setup on github actions. Those variables will be used by the backend and the public user ui. For local you will have them under `.env`
+`.env.local-example` has everything needed for a local run. The sections below describe the real values, which are used in the pipeline or if you want your own Azure queue. The environment variables are setup on github actions. Those variables will be used by the backend and the public user ui. For local you will have them under `.env`
 
 The `MESSAGE_QUEUE_HOST` comes from Azure Service Bus. We are using the dev service bus instance, where there is a queue already created for use on CI, but you will need your own specific one for local development. The `EVENT_QUEUE_ADDRESS` follows the schema "ffc-ahwr-event-{your initials}".
 
