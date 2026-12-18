@@ -140,6 +140,34 @@ The `BACKOFFICE_UI_API_KEY` is needed if we cleanup data for any SBIs using the 
 
 The `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` are needed to run compatibility test suite in BrowserStack.
 
+### Quick start
+
+Run these from the root of the repo, after the prerequisites above and a filled-in `.env` are in place:
+
+```bash
+# One spec file
+./scripts/run_tests.sh mainSuite --spec test/specs/mainSuite/test.beef.journeys.js; ./scripts/teardown.sh
+
+# The whole main suite
+./scripts/run_tests.sh mainSuite; ./scripts/teardown.sh
+```
+
+`run_tests.sh` starts the services from `docker-compose.yml` (Mongo, Redis, LocalStack, backend, public user ui, backoffice ui and the `wdio-tests` container) and runs the tests inside the `wdio-tests` container. `teardown.sh` stops them again.
+
+### Why not `npm run test:mainSuite` on its own?
+
+The `npm run test:*` scripts only start WebdriverIO. They do not start the application. Without `DOCKER_MODE=true` the tests browse to `http://localhost:3003` (public user ui) and `http://localhost:3002` (backoffice ui), so with nothing listening there every test fails with `ERR_CONNECTION_REFUSED`. Inside the `wdio-tests` container `DOCKER_MODE=true` is set and the tests use the Docker network hostnames instead.
+
+If you point the `npm run` commands at a dev stack you already have running, the specs will still fail: they rely on fixed businesses and agreements (for example SBI `123454321` with agreement `IAHW-KH2H-WNA1`) that are loaded from `fixtures/init-mongo.js` when the Mongo container of this repo starts. A normal dev database does not have them, so after login the farmer lands on the "What you can claim for as part of this agreement" page and the claim journeys cannot find `#start`. Use the Docker flow above unless you have loaded those fixtures yourself.
+
+### Resources and ports
+
+- Give Docker at least 8 GB of memory. With less, or with other heavy containers running, LocalStack can be killed (exit code 137) and `docker compose up` stops before any test runs.
+- `USE_INSTANCES` in `.env` sets the number of parallel workers (`4` in `.env.example`). Set `USE_INSTANCES=1` when debugging a single failing spec.
+- The compose file publishes ports 4001, 4002, 4003, 5566, 28017 and 6479. Stop other local stacks that use them first.
+- The journeys create herds and claims for fixed businesses, so every run needs a fresh stack. `run_tests.sh` removes leftover services before starting; if you start the stack any other way, run `./scripts/teardown.sh` first.
+- If a previous run left containers behind, remove them with `./scripts/teardown.sh`, or `docker ps -a --format '{{.Names}}' | grep -- '-journey-tests' | xargs docker rm -f`.
+
 ### Commands
 
 To run all functional test suites (such as mainSuite and comp) with a single command, use:
@@ -180,7 +208,7 @@ The image gets retagged so as to keep the names in the rest of the script(s) the
 
 ### Filtering suites and spec files
 
-You now can pass the name of a suite to `./scripts/github_run_tests.sh` to execute only the tests on that suite. Also, you can pass `--spec <filename>` parameter to only execute the tests on that file. If you pass `--spec` you need to pass the name of the suite too.
+You now can pass the name of a suite to `./scripts/github_run_tests.sh` to execute only the tests on that suite. Also, you can pass `--spec <filename>` parameter to only execute the tests on that file. The suite name is still required: it selects the command and, for `compFA`, the feature flag. `run_tests.sh` runs only the given file when `--spec` is used (WebdriverIO ignores `--spec` and runs the whole suite if `--suite` is passed with it, so the script does not pass both, except for `accessibility`).
 
 Some examples:
 

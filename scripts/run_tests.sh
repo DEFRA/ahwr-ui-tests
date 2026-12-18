@@ -116,6 +116,11 @@ if [[ -n "${USE_INSTANCES:-}" ]]; then
   echo "Using multiple instances ($USE_INSTANCES) for pure speed 🔥"
 fi
 
+# The journeys create herds and claims for fixed businesses, so a stack left over from an earlier run
+# makes the next run fail (e.g. the herd page shows "select herd" instead of "herd name"). Start clean.
+echo "🧹 Removing any services left over from a previous run..."
+docker compose down > /dev/null 2>&1 || true
+
 echo "🚀 Starting services..."
 
 # Run docker compose after injecting secrets and replacing host IP placeholder
@@ -185,9 +190,13 @@ docker image ls --format "{{.Repository}}" \
 
 if [ -n "$SPEC_FILE" ]; then
   echo "📄 Running specific spec file: $SPEC_FILE"
-  # To run only the given file (not the whole suite), use this instead (not for accessibility):
-  # docker exec -i --user root "$WDIO_CONTAINER" npx wdio run wdio.conf.js --spec "$SPEC_FILE" | tee "$LOG_DIR/wdio_test_output.log"
-  docker exec -i --user root "$WDIO_CONTAINER" npx wdio run wdio.conf.js --suite "$TEST_COMMAND" --spec "$SPEC_FILE" | tee "$LOG_DIR/wdio_test_output.log"
+  # When --suite is passed together with --spec, wdio runs every spec in the suite and ignores --spec,
+  # so only pass --spec to run the single file. Accessibility keeps the suite flag.
+  if [[ "$TEST_COMMAND" == "accessibility" ]]; then
+    docker exec -i --user root "$WDIO_CONTAINER" npx wdio run wdio.conf.js --suite "$TEST_COMMAND" --spec "$SPEC_FILE" | tee "$LOG_DIR/wdio_test_output.log"
+  else
+    docker exec -i --user root "$WDIO_CONTAINER" npx wdio run wdio.conf.js --spec "$SPEC_FILE" | tee "$LOG_DIR/wdio_test_output.log"
+  fi
 else
   docker exec -i --user root "$WDIO_CONTAINER" npm run test:"$TEST_COMMAND" | tee "$LOG_DIR/wdio_test_output.log"
 fi
